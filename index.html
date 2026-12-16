@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZdroweŻycie - Gra o Zdrowym Stylu Życia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.min.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        :root {
+            --bg-primary: #f0fdf4;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a5568;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --border: #e2e8f0;
+            --shadow: rgba(0,0,0,0.1);
+        }
+        .dark {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #34d399;
+            --accent-hover: #10b981;
+            --border: #334155;
+            --shadow: rgba(0,0,0,0.3);
+        }
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px var(--shadow);
+            border-radius: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+        .progress-bar {
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #10b981, #34d399);
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+        .nav-item:hover, .nav-item.active {
+            background: var(--accent);
+            color: white;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .quiz-option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .quiz-option.correct {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.2);
+        }
+        .quiz-option.wrong {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.2);
+        }
+        .challenge-item {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.2s;
+        }
+        .challenge-item:hover {
+            border-color: var(--accent);
+        }
+        .challenge-item.completed {
+            opacity: 0.6;
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .challenge-check {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .challenge-check.checked {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .floating-music-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            z-index: 1000;
+            transition: all 0.3s;
+        }
+        .floating-music-btn:hover {
+            transform: scale(1.1);
+        }
+        .floating-music-btn.playing {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 4px 30px rgba(16, 185, 129, 0.7); }
+        }
+        .achievement {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+        .achievement.unlocked {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .achievement.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+        .meal-card {
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        .meal-card:hover {
+            border-color: var(--accent);
+        }
+        .resource-link {
+            display: block;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+        .resource-link:hover {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        @media (max-width: 768px) {
+            .nav-desktop { display: none; }
+            .mobile-nav { display: flex !important; }
+        }
+        @media (min-width: 769px) {
+            .mobile-nav { display: none !important; }
+        }
+        .streak-fire { animation: fireAnim 1s infinite; }
+        @keyframes fireAnim {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        .confetti { position: fixed; pointer-events: none; z-index: 9999; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur-md" style="background: var(--bg-secondary); border-bottom: 1px solid var(--border);">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🌿</span>
+                <h1 class="text-xl font-bold" style="color: var(--accent);">ZdroweŻycie</h1>
+            </div>
+            <nav class="nav-desktop hidden md:flex items-center gap-2">
+                <div class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 Panel</div>
+                <div class="nav-item" data-tab="challenges" onclick="switchTab('challenges')">🎯 Wyzwania</div>
+                <div class="nav-item" data-tab="diet" onclick="switchTab('diet')">🥗 Dieta</div>
+                <div class="nav-item" data-tab="activity" onclick="switchTab('activity')">🏃 Aktywność</div>
+                <div class="nav-item" data-tab="mental" onclick="switchTab('mental')">🧠 Umysł</div>
+                <div class="nav-item" data-tab="quiz" onclick="switchTab('quiz')">❓ Quiz</div>
+                <div class="nav-item" data-tab="resources" onclick="switchTab('resources')">📚 Zasoby</div>
+                <div class="nav-item" data-tab="community" onclick="switchTab('community')">💬 Społeczność</div>
+            </nav>
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">⭐</span>
+                    <span id="points-display" class="font-bold" style="color: var(--accent);">0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🔥</span>
+                    <span id="streak-display" class="font-bold" style="color: #f59e0b;">0</span>
+                </div>
+                <button onclick="toggleDarkMode()" class="p-2 rounded-lg" style="background: var(--bg-primary);" title="Tryb ciemny">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav fixed bottom-0 left-0 right-0 z-50 flex justify-around py-2 px-1" style="background: var(--bg-secondary); border-top: 1px solid var(--border); display: none;">
+        <div class="nav-item active text-center text-xs" data-tab="dashboard" onclick="switchTab('dashboard')">🏠<br>Panel</div>
+        <div class="nav-item text-center text-xs" data-tab="challenges" onclick="switchTab('challenges')">🎯<br>Wyzwania</div>
+        <div class="nav-item text-center text-xs" data-tab="diet" onclick="switchTab('diet')">🥗<br>Dieta</div>
+        <div class="nav-item text-center text-xs" data-tab="activity" onclick="switchTab('activity')">🏃<br>Ruch</div>
+        <div class="nav-item text-center text-xs" data-tab="quiz" onclick="switchTab('quiz')">❓<br>Quiz</div>
+        <div class="nav-item text-center text-xs" data-tab="resources" onclick="switchTab('resources')">📚<br>Zasoby</div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-6 pb-24 md:pb-6">
+        
+        <!-- Dashboard Tab -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- Level Card -->
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg">Poziom</h3>
+                        <span class="text-3xl" id="level-icon">🌱</span>
+                    </div>
+                    <p class="text-3xl font-bold mb-2" style="color: var(--accent);" id="level-display">1</p>
+                    <p class="text-sm" style="color: var(--text-secondary);" id="level-title">Początkujący</p>
+                    <div class="progress-bar mt-3 h-3">
+                        <div class="progress-fill" id="level-progress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-xs mt-2" style="color: var(--text-secondary);"><span id="xp-current">0</span>/<span id="xp-needed">100</span> XP</p>
+                </div>
+
+                <!-- Stats Card -->
+                <div class="card p-6">
+                    <h3 class="font-bold text-lg mb-4">Dzisiejsze statystyki</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span style="color: var(--text-secondary);">💧 Woda</span>
+                            <span class="font-bold" id="water-count">0/8 szklanek</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span style="color: var(--text-secondary);">🏃 Kroki</span>
+                            <span class="font-bold" id="steps-count">0/10000</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span style="color: var(--text-secondary);">😴 Sen</span>
+                            <span class="font-bold" id="sleep-count">0/8h</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span style="color: var(--text-secondary);">🥗 Posiłki</span>
+                            <span class="font-bold" id="meals-count">0/5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Streak Card -->
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg">Seria dni</h3>
+                        <span class="text-3xl streak-fire">🔥</span>
+                    </div>
+                    <p class="text-3xl font-bold mb-2" style="color: #f59e0b;" id="streak-big">0</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">dni z rzędu</p>
+                    <div class="flex gap-1 mt-4">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--accent); color: white;">Pn</div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--accent); color: white;">Wt</div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--accent); color: white;">Śr</div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--accent); color: white;">Cz</div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--accent); color: white;">Pt</div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--border);">So</div>
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs" style="background: var(--border);">Nd</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Challenges Preview -->
+            <div class="card p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-lg">📋 Dzisiejsze wyzwania</h3>
+                    <span class="badge" style="background: rgba(16,185,129,0.1); color: var(--accent);" id="challenges-progress">0/8</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="daily-challenges-preview">
+                </div>
+                <button class="btn-primary mt-4 w-full" onclick="switchTab('challenges')">Zobacz wszystkie wyzwania →</button>
+            </div>
+
+            <!-- Health Tip of the Day -->
+            <div class="card p-6 mb-6" style="border-left: 4px solid var(--accent);">
+                <h3 class="font-bold text-lg mb-2">💡 Ciekawostka dnia</h3>
+                <p id="daily-tip" style="color: var(--text-secondary);"></p>
+                <a href="#" id="daily-tip-link" class="text-sm mt-2 inline-block" style="color: var(--accent);">Czytaj więcej →</a>
+            </div>
+
+            <!-- Achievements -->
+            <div class="card p-6">
+                <h3 class="font-bold text-lg mb-4">🏆 Osiągnięcia</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="achievements-grid">
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenges Tab -->
+        <div id="tab-challenges" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">🎯 Wyzwania dnia</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="challenges-list">
+            </div>
+            <div class="card p-6 mt-6">
+                <h3 class="font-bold text-lg mb-4">📅 Wyzwania tygodniowe</h3>
+                <div class="space-y-3" id="weekly-challenges">
+                </div>
+            </div>
+        </div>
+
+        <!-- Diet Tab -->
+        <div id="tab-diet" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">🥗 Zdrowa Dieta</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="card p-4 text-center">
+                    <span class="text-3xl">🍎</span>
+                    <p class="font-bold mt-2">Owoce i warzywa</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">Min. 5 porcji dziennie</p>
+                </div>
+                <div class="card p-4 text-center">
+                    <span class="text-3xl">💧</span>
+                    <p class="font-bold mt-2">Nawodnienie</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">Min. 2L wody dziennie</p>
+                </div>
+                <div class="card p-4 text-center">
+                    <span class="text-3xl">⏰</span>
+                    <p class="font-bold mt-2">Regularność</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">4-5 posiłków dziennie</p>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-lg mb-4">📋 Przykładowy jadłospis na dzień</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6" id="meal-plans">
+            </div>
+
+            <div class="card p-6 mb-6">
+                <h3 class="font-bold text-lg mb-4">🥦 Zdrowe zamienniki</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="food-swaps">
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <h3 class="font-bold text-lg mb-4">📊 Zasady zdrowego żywienia (wg WHO i PZH)</h3>
+                <ul class="space-y-2" style="color: var(--text-secondary);">
+                    <li>✅ Jedz różnorodne produkty pochodzenia roślinnego</li>
+                    <li>✅ Ogranicz spożycie cukrów prostych do < 10% energii</li>
+                    <li>✅ Ogranicz spożycie soli do < 5g dziennie</li>
+                    <li>✅ Wybieraj tłuszcze nienasycone zamiast nasyconych</li>
+                    <li>✅ Jedz min. 400g owoców i warzyw dziennie</li>
+                    <li>✅ Unikaj przetworzonej żywności</li>
+                    <li>✅ Pij wystarczającą ilość wody</li>
+                    <li>✅ Jedz regularnie, nie pomijaj posiłków</li>
+                </ul>
+                <a href="https://www.who.int/health-topics/healthy-diet" target="_blank" class="btn-primary inline-block mt-4 text-sm">📖 Wytyczne WHO dotyczące zdrowej diety</a>
+            </div>
+        </div>
+
+        <!-- Activity Tab -->
+        <div id="tab-activity" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">🏃 Aktywność Fizyczna</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="card p-6 text-center">
+                    <span class="text-4xl">🚶</span>
+                    <p class="font-bold mt-2">Spacer</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">30 min dziennie</p>
+                    <button class="btn-primary mt-3 text-sm" onclick="logActivity('walk')">+ Dodaj</button>
+                </div>
+                <div class="card p-6 text-center">
+                    <span class="text-4xl">🏋️</span>
+                    <p class="font-bold mt-2">Trening siłowy</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">2-3x w tygodniu</p>
+                    <button class="btn-primary mt-3 text-sm" onclick="logActivity('strength')">+ Dodaj</button>
+                </div>
+                <div class="card p-6 text-center">
+                    <span class="text-4xl">🧘</span>
+                    <p class="font-bold mt-2">Joga/Rozciąganie</p>
+                    <p class="text-sm" style="color: var(--text-secondary);">15-20 min dziennie</p>
+                    <button class="btn-primary mt-3 text-sm" onclick="logActivity('yoga')">+ Dodaj</button>
+                </div>
+            </div>
+
+            <div class="card p-6 mb-6">
+                <h3 class="font-bold text-lg mb-4">📊 Zalecenia WHO dotyczące aktywności fizycznej</h3>
+                <div class="space-y-3" style="color: var(--text-secondary);">
+                    <p><strong>Dorośli (18-64 lat):</strong></p>
+                    <ul class="list-disc list-inside ml-4 space-y-1">
+                        <li>Min. 150-300 minut umiarkowanej aktywności aerobowej tygodniowo</li>
+                        <li>Lub min. 75-150 minut intensywnej aktywności aerobowej tygodniowo</li>
+                        <li>Ćwiczenia mięśniowe min. 2 dni w tygodniu</li>
+                        <li>Ogranicz czas siedzący</li>
+                    </ul>
+                    <p class="mt-3"><strong>Dzieci i młodzież (5-17 lat):</strong></p>
+                    <ul class="list-disc list-inside ml-4 space-y-1">
+                        <li>Min. 60 minut umiarkowanej do intensywnej aktywności dziennie</li>
+                        <li>Ćwiczenia wzmacniające kości i mięśnie min. 3x w tygodniu</li>
+                    </ul>
+                    <p class="mt-3"><strong>Seniorzy (65+ lat):</strong></p>
+                    <ul class="list-disc list-inside ml-4 space-y-1">
+                        <li>Min. 150-300 minut umiarkowanej aktywności tygodniowo</li>
+                        <li>Ćwiczenia równoważne min. 3x w tygodniu</li>
+                        <li>Aktywność dostosowana do możliwości</li>
+                    </ul>
+                </div>
+                <a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" class="btn-primary inline-block mt-4 text-sm">📖 Wytyczne WHO dot. aktywności fizycznej</a>
+            </div>
+
+            <div class="card p-6">
+                <h3 class="font-bold text-lg mb-4">🎯 Ćwiczenia na dziś</h3>
+                <div class="space-y-3" id="exercises-list">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mental Tab -->
+        <div id="tab-mental" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">🧠 Zdrowie Umysłowe</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="card p-6">
+                    <span class="text-3xl">🧘</span>
+                    <h3 class="font-bold mt-2 mb-2">Medytacja</h3>
+                    <p class="text-sm" style="color: var(--text-secondary);">Nawet 5 minut medytacji dziennie może obniżyć poziom stresu i poprawić koncentrację.</p>
+                    <button class="btn-primary mt-3 text-sm" onclick="startMeditation()">Rozpocznij sesję (5 min)</button>
+                </div>
+                <div class="card p-6">
+                    <span class="text-3xl">📝</span>
+                    <h3 class="font-bold mt-2 mb-2">Dziennik wdzięczności</h3>
+                    <p class="text-sm" style="color: var(--text-secondary);">Zapisz 3 rzeczy, za które jesteś wdzięczny/wdzięczna dzisiaj.</p>
+                    <textarea class="search-input mt-3" rows="3" placeholder="Za co jestem dzisiaj wdzięczny/wdzięczna..." id="gratitude-input"></textarea>
+                    <button class="btn-primary mt-2 text-sm" onclick="saveGratitude()">Zapisz</button>
+                </div>
+            </div>
+
+            <div class="card p-6 mb-6">
+                <h3 class="font-bold text-lg mb-4">💆 Ćwiczenia relaksacyjne</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="meal-card text-center cursor-pointer" onclick="playBreathingExercise()">
+                        <span class="text-2xl">🫁</span>
+                        <p class="font-bold mt-2">Oddychanie 4-7-8</p>
+                        <p class="text-xs" style="color: var(--text-secondary);">Technika relaksacyjna</p>
+                    </div>
+                    <div class="meal-card text-center cursor-pointer" onclick="playBodyScan()">
+                        <span class="text-2xl">🧍</span>
+                        <p class="font-bold mt-2">Skanowanie ciała</p>
+                        <p class="text-xs" style="color: var(--text-secondary);">Progressive relaxation</p>
+                    </div>
+                    <div class="meal-card text-center cursor-pointer" onclick="playMindfulness()">
+                        <span class="text-2xl">🌸</span>
+                        <p class="font-bold mt-2">Mindfulness</p>
+                        <p class="text-xs" style="color: var(--text-secondary);">Uważność chwili obecnej</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <h3 class="font-bold text-lg mb-4">📚 Zasoby zdrowia psychicznego</h3>
+                <div class="space-y-3">
+                    <a href="https://www.who.int/health-topics/mental-health" target="_blank" class="resource-link">
+                        <strong>🌐 WHO - Zdrowie psychiczne</strong>
+                        <p class="text-sm mt-1" style="color: var(--text-secondary);">Oficjalne informacje Światowej Organizacji Zdrowia</p>
+                    </a>
+                    <a href="https://www.gov.pl/web/zdrowie" target="_blank" class="resource-link">
+                        <strong>🇵🇱 Ministerstwo Zdrowia</strong>
+                        <p class="text-sm mt-1" style="color: var(--text-secondary);">Programy i informacje o zdrowiu psychicznym w Polsce</p>
+                    </a>
+                    <a href="https://www.itaka.pl" target="_blank" class="resource-link">
+                        <strong>📞 Telefon Zaufania ITAKA</strong>
+                        <p class="text-sm mt-1" style="color: var(--text-secondary);">800 70 22 22 - bezpłatna pomoc psychologiczna</p>
+                    </a>
+                    <a href="https://www.116123.pl" target="_blank" class="resource-link">
+                        <strong>📞 Kryzysowy Telefon Zaufania</strong>
+                        <p class="text-sm mt-1" style="color: var(--text-secondary);">116 123 - bezpłatny telefon dla dorosłych w kryzysie</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="tab-quiz" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">❓ Quiz Zdrowotny</h2>
+            
+            <div class="card p-6 mb-6">
+                <div id="quiz-container">
+                    <div class="text-center mb-6">
+                        <p class="text-sm" style="color: var(--text-secondary);">Pytanie <span id="quiz-current">1</span> z <span id="quiz-total">10</span></p>
+                        <div class="progress-bar h-2 mt-2">
+                            <div class="progress-fill" id="quiz-progress" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-6" id="quiz-question"></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="quiz-options"></div>
+                    <div id="quiz-explanation" class="mt-4 p-4 rounded-lg" style="background: var(--bg-primary); display: none;">
+                        <p id="quiz-explanation-text" class="text-sm" style="color: var(--text-secondary);"></p>
+                        <a href="#" id="quiz-source-link" target="_blank" class="text-sm mt-2 inline-block" style="color: var(--accent);">Źródło →</a>
+                    </div>
+                    <button class="btn-primary mt-6 w-full" id="quiz-next-btn" onclick="nextQuestion()" style="display: none;">Następne pytanie →</button>
+                </div>
+                <div id="quiz-result" style="display: none;" class="text-center">
+                    <span class="text-5xl" id="quiz-result-icon">🎉</span>
+                    <h3 class="text-2xl font-bold mt-4" id="quiz-result-title"></h3>
+                    <p class="text-lg mt-2" style="color: var(--text-secondary);" id="quiz-result-score"></p>
+                    <button class="btn-primary mt-6" onclick="restartQuiz()">Zagraj ponownie</button>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <h3 class="font-bold text-lg mb-4">📊 Twój wynik</h3>
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <p class="text-2xl font-bold" style="color: var(--accent);" id="total-correct">0</p>
+                        <p class="text-sm" style="color: var(--text-secondary);">Poprawne</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold" style="color: #ef4444;" id="total-wrong">0</p>
+                        <p class="text-sm" style="color: var(--text-secondary);">Błędne</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold" style="color: #f59e0b;" id="best-streak">0</p>
+                        <p class="text-sm" style="color: var(--text-secondary);">Najlepsza seria</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources Tab -->
+        <div id="tab-resources" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">📚 Zasoby i Materiały Edukacyjne</h2>
+            
+            <input type="text" class="search-input mb-6" placeholder="🔍 Szukaj zasobów..." oninput="filterResources(this.value)">
+
+            <div class="space-y-4" id="resources-list">
+            </div>
+        </div>
+
+        <!-- Community Tab -->
+        <div id="tab-community" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">💬 Społeczność i Fora</h2>
+            
+            <input type="text" class="search-input mb-6" placeholder="🔍 Szukaj grup i forów..." oninput="filterCommunities(this.value)">
+
+            <div class="space-y-4" id="community-list">
+            </div>
+
+            <div class="card p-6 mt-6">
+                <h3 class="font-bold text-lg mb-4">🌐 Popularne społeczności zdrowotne</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="popular-communities">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Floating Music Button -->
+    <div class="floating-music-btn" id="music-btn" onclick="toggleMusic()" title="Muzyka w tle">
+        <span id="music-icon">🎵</span>
+    </div>
+
+    <!-- Author Footer -->
+    <footer class="text-center py-8 px-4" style="border-top: 1px solid var(--border);">
+        <p class="text-sm" style="color: var(--text-secondary);">Gra stworzona przez <strong>Damian Kita</strong></p>
+        <a href="https://linktr.ee/kitadamian" target="_blank" class="text-sm mt-1 inline-block" style="color: var(--accent);">🔗 linktr.ee/kitadamian</a>
+        <p class="text-xs mt-3" style="color: var(--text-secondary);">Treści edukacyjne oparte na źródłach WHO, Ministerstwa Zdrowia, NFZ, PZH i innych zweryfikowanych instytucji.</p>
+        <p class="text-xs mt-1" style="color: var(--text-secondary);">© 2026 ZdroweŻycie. Gra ma charakter edukacyjny i nie zastępuje porady lekarskiej.</p>
+    </footer>
+
+    <!-- Meditation Modal -->
+    <div id="meditation-modal" class="fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.8); display: none;">
+        <div class="card p-8 text-center max-w-md mx-4">
+            <span class="text-5xl">🧘</span>
+            <h3 class="text-xl font-bold mt-4">Sesja medytacji</h3>
+            <p class="text-sm mt-2" style="color: var(--text-secondary);" id="meditation-instruction">Zamknij oczy i oddychaj powoli...</p>
+            <p class="text-4xl font-bold mt-4" style="color: var(--accent);" id="meditation-timer">5:00</p>
+            <div class="flex gap-3 mt-6 justify-center">
+                <button class="btn-primary" onclick="stopMeditation()">Zakończ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ GAME STATE ============
+        let gameState = {
+            points: 0,
+            level: 1,
+            xp: 0,
+            streak: 0,
+            challengesCompleted: [],
+            achievements: [],
+            quizCorrect: 0,
+            quizWrong: 0,
+            quizBestStreak: 0,
+            currentQuizStreak: 0,
+            darkMode: false,
+            musicPlaying: false,
+            waterCount: 0,
+            stepsCount: 0,
+            sleepHours: 0,
+            mealsCount: 0,
+            activitiesLogged: []
+        };
+
+        // Load saved state
+        const saved = localStorage.getItem('zdrowezycie_state');
+        if (saved) {
+            gameState = { ...gameState, ...JSON.parse(saved) };
+        }
+
+        function saveState() {
+            localStorage.setItem('zdrowezycie_state', JSON.stringify(gameState));
+        }
+
+        // ============ AUDIO SYSTEM ============
+        let audioCtx = null;
+        let musicOscillator = null;
+        let musicGain = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            switch(type) {
+                case 'click':
+                    osc.frequency.value = 800;
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                    break;
+                case 'success':
+                    osc.frequency.value = 523;
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                    setTimeout(() => {
+                        const osc2 = audioCtx.createOscillator();
+                        const gain2 = audioCtx.createGain();
+                        osc2.connect(gain2);
+                        gain2.connect(audioCtx.destination);
+                        osc2.frequency.value = 659;
+                        gain2.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                        gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                        osc2.start();
+                        osc2.stop(audioCtx.currentTime + 0.3);
+                    }, 150);
+                    break;
+                case 'wrong':
+                    osc.frequency.value = 200;
+                    osc.type = 'sawtooth';
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                    break;
+                case 'levelup':
+                    [523, 659, 784, 1047].forEach((freq, i) => {
+                        setTimeout(() => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.frequency.value = freq;
+                            g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                            o.start();
+                            o.stop(audioCtx.currentTime + 0.3);
+                        }, i * 150);
+                    });
+                    break;
+                case 'achievement':
+                    [784, 988, 1175].forEach((freq, i) => {
+                        setTimeout(() => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.frequency.value = freq;
+                            o.type = 'triangle';
+                            g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                            o.start();
+                            o.stop(audioCtx.currentTime + 0.4);
+                        }, i * 200);
+                    });
+                    break;
+            }
+        }
+
+        function toggleMusic() {
+            initAudio();
+            const btn = document.getElementById('music-btn');
+            const icon = document.getElementById('music-icon');
+            
+            if (gameState.musicPlaying) {
+                if (musicOscillator) {
+                    musicOscillator.stop();
+                    musicOscillator = null;
+                }
+                gameState.musicPlaying = false;
+                btn.classList.remove('playing');
+                icon.textContent = '🎵';
+            } else {
+                playBackgroundMusic();
+                gameState.musicPlaying = true;
+                btn.classList.add('playing');
+                icon.textContent = '🔊';
+            }
+            saveState();
+        }
+
+        function playBackgroundMusic() {
+            initAudio();
+            if (musicOscillator) musicOscillator.stop();
+            
+            musicGain = audioCtx.createGain();
+            musicGain.gain.value = 0.03;
+            musicGain.connect(audioCtx.destination);
+
+            // Create ambient music with multiple oscillators
+            const notes = [261.63, 329.63, 392.00, 523.25]; // C, E, G, C
+            let noteIndex = 0;
+
+            function playNote() {
+                if (!gameState.musicPlaying) return;
+                
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = notes[noteIndex % notes.length];
+                noteGain.gain.setValueAtTime(0, audioCtx.currentTime);
+                noteGain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.5);
+                noteGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2);
+                osc.connect(noteGain);
+                noteGain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 2);
+                
+                noteIndex++;
+                setTimeout(playNote, 1500);
+            }
+            
+            // Pad sound
+            musicOscillator = audioCtx.createOscillator();
+            musicOscillator.type = 'sine';
+            musicOscillator.frequency.value = 130.81; // Low C
+            const padGain = audioCtx.createGain();
+            padGain.gain.value = 0.02;
+            musicOscillator.connect(padGain);
+            padGain.connect(audioCtx.destination);
+            musicOscillator.start();
+            
+            playNote();
+        }
+
+        // ============ DARK MODE ============
+        function toggleDarkMode() {
+            gameState.darkMode = !gameState.darkMode;
+            document.documentElement.classList.toggle('dark', gameState.darkMode);
+            document.getElementById('theme-icon').textContent = gameState.darkMode ? '☀️' : '🌙';
+            saveState();
+            playSound('click');
+        }
+
+        // ============ NAVIGATION ============
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).classList.add('active');
+            document.querySelectorAll(`[data-tab="${tabName}"]`).forEach(n => n.classList.add('active'));
+            
+            playSound('click');
+            window.scrollTo(0, 0);
+        }
+
+        // ============ CHALLENGES ============
+        const dailyChallenges = [
+            { id: 'water1', text: 'Wypij szklankę wody po przebudzeniu', points: 10, icon: '💧' },
+            { id: 'water2', text: 'Wypij 8 szklanek wody w ciągu dnia', points: 20, icon: '💧' },
+            { id: 'walk', text: 'Wykonaj 30-minutowy spacer', points: 25, icon: '🚶' },
+            { id: 'fruits', text: 'Zjedz 5 porcji owoców i warzyw', points: 20, icon: '🍎' },
+            { id: 'sleep', text: 'Idź spać przed 23:00', points: 15, icon: '😴' },
+            { id: 'stretch', text: 'Wykonaj 10-minutowe rozciąganie', points: 15, icon: '🧘' },
+            { id: 'nosugar', text: 'Unikaj słodzonych napojów', points: 20, icon: '🚫' },
+            { id: 'mindful', text: 'Poświęć 5 minut na medytację', points: 15, icon: '🧠' }
+        ];
+
+        const weeklyChallenges = [
+            { id: 'w_run', text: 'Przebiegnij łącznie 10 km w tym tygodniu', points: 100, icon: '🏃' },
+            { id: 'w_veggies', text: 'Jedz warzywa do każdego posiłku przez 5 dni', points: 80, icon: '🥦' },
+            { id: 'w_screen', text: 'Ogranicz czas przed ekranem do 2h dziennie (poza pracą)', points: 60, icon: '📱' },
+            { id: 'w_social', text: 'Spędź czas z bliskimi na świeżym powietrzu', points: 50, icon: '👨‍👩‍👧' }
+        ];
+
+        function renderChallenges() {
+            const today = new Date().toDateString();
+            const previewContainer = document.getElementById('daily-challenges-preview');
+            const fullContainer = document.getElementById('challenges-list');
+            const weeklyContainer = document.getElementById('weekly-challenges');
+            
+            let completedCount = 0;
+            
+            previewContainer.innerHTML = dailyChallenges.slice(0, 4).map(c => {
+                const completed = gameState.challengesCompleted.includes(c.id + '_' + today);
+                if (completed) completedCount++;
+                return `
+                    <div class="challenge-item ${completed ? 'completed' : ''}">
+                        <div class="challenge-check ${completed ? 'checked' : ''}" onclick="toggleChallenge('${c.id}')">
+                            ${completed ? '✓' : ''}
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium">${c.icon} ${c.text}</p>
+                            <p class="text-xs" style="color: var(--text-secondary);">+${c.points} pkt</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            fullContainer.innerHTML = dailyChallenges.map(c => {
+                const completed = gameState.challengesCompleted.includes(c.id + '_' + today);
+                return `
+                    <div class="challenge-item ${completed ? 'completed' : ''}">
+                        <div class="challenge-check ${completed ? 'checked' : ''}" onclick="toggleChallenge('${c.id}')">
+                            ${completed ? '✓' : ''}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium">${c.icon} ${c.text}</p>
+                            <p class="text-sm" style="color: var(--text-secondary);">+${c.points} punktów</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            weeklyContainer.innerHTML = weeklyChallenges.map(c => {
+                const completed = gameState.challengesCompleted.includes(c.id + '_week');
+                return `
+                    <div class="challenge-item ${completed ? 'completed' : ''}">
+                        <div class="challenge-check ${completed ? 'checked' : ''}" onclick="toggleWeeklyChallenge('${c.id}')">
+                            ${completed ? '✓' : ''}
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium">${c.icon} ${c.text}</p>
+                            <p class="text-sm" style="color: var(--text-secondary);">+${c.points} punktów</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('challenges-progress').textContent = `${completedCount}/${dailyChallenges.length}`;
+        }
+
+        function toggleChallenge(id) {
+            const today = new Date().toDateString();
+            const key = id + '_' + today;
+            const challenge = dailyChallenges.find(c => c.id === id);
+            
+            if (gameState.challengesCompleted.includes(key)) {
+                gameState.challengesCompleted = gameState.challengesCompleted.filter(k => k !== key);
+            } else {
+                gameState.challengesCompleted.push(key);
+                addPoints(challenge.points);
+                playSound('success');
+            }
+            
+            saveState();
+            renderChallenges();
+            updateUI();
+        }
+
+        function toggleWeeklyChallenge(id) {
+            const key = id + '_week';
+            const challenge = weeklyChallenges.find(c => c.id === id);
+            
+            if (gameState.challengesCompleted.includes(key)) {
+                gameState.challengesCompleted = gameState.challengesCompleted.filter(k => k !== key);
+            } else {
+                gameState.challengesCompleted.push(key);
+                addPoints(challenge.points);
+                playSound('success');
+            }
+            
+            saveState();
+            renderChallenges();
+            updateUI();
+        }
+
+        // ============ POINTS & LEVELING ============
+        function addPoints(amount) {
+            gameState.points += amount;
+            gameState.xp += amount;
+            
+            const xpNeeded = gameState.level * 100;
+            if (gameState.xp >= xpNeeded) {
+                gameState.xp -= xpNeeded;
+                gameState.level++;
+                playSound('levelup');
+                showConfetti();
+            }
+            
+            checkAchievements();
+            saveState();
+        }
+
+        function getLevelTitle(level) {
+            if (level <= 3) return 'Początkujący';
+            if (level <= 6) return 'Uczeń zdrowia';
+            if (level <= 10) return 'Świadomy';
+            if (level <= 15) return 'Aktywny';
+            if (level <= 20) return 'Mistrz nawyków';
+            if (level <= 30) return 'Ekspert zdrowia';
+            return 'Legenda zdrowia';
+        }
+
+        function getLevelIcon(level) {
+            if (level <= 3) return '🌱';
+            if (level <= 6) return '🌿';
+            if (level <= 10) return '🌳';
+            if (level <= 15) return '⭐';
+            if (level <= 20) return '🏅';
+            if (level <= 30) return '🏆';
+            return '👑';
+        }
+
+        // ============ ACHIEVEMENTS ============
+        const achievementsList = [
+            { id: 'first_challenge', name: 'Pierwszy krok', desc: 'Ukończ pierwsze wyzwanie', icon: '🎯', condition: () => gameState.challengesCompleted.length >= 1 },
+            { id: 'five_challenges', name: 'W drodze', desc: 'Ukończ 5 wyzwań', icon: '🏃', condition: () => gameState.challengesCompleted.length >= 5 },
+            { id: 'twenty_challenges', name: 'Wytrwały', desc: 'Ukończ 20 wyzwań', icon: '💪', condition: () => gameState.challengesCompleted.length >= 20 },
+            { id: 'level5', name: 'Poziom 5', desc: 'Osiągnij poziom 5', icon: '⭐', condition: () => gameState.level >= 5 },
+            { id: 'level10', name: 'Poziom 10', desc: 'Osiągnij poziom 10', icon: '🌟', condition: () => gameState.level >= 10 },
+            { id: 'quiz_master', name: 'Mistrz quizu', desc: 'Odpowiedz poprawnie 10 razy', icon: '🧠', condition: () => gameState.quizCorrect >= 10 },
+            { id: 'points100', name: '100 punktów', desc: 'Zdobądź 100 punktów', icon: '💯', condition: () => gameState.points >= 100 },
+            { id: 'points500', name: '500 punktów', desc: 'Zdobądź 500 punktów', icon: '🔥', condition: () => gameState.points >= 500 },
+            { id: 'points1000', name: '1000 punktów', desc: 'Zdobądź 1000 punktów', icon: '💎', condition: () => gameState.points >= 1000 },
+            { id: 'streak3', name: '3 dni z rzędu', desc: 'Utrzymaj serię 3 dni', icon: '🔥', condition: () => gameState.streak >= 3 },
+            { id: 'streak7', name: 'Tydzień!', desc: 'Utrzymaj serię 7 dni', icon: '📅', condition: () => gameState.streak >= 7 },
+            { id: 'all_daily', name: 'Komplet', desc: 'Ukończ wszystkie dzienne wyzwania', icon: '🏆', condition: () => {
+                const today = new Date().toDateString();
+                return dailyChallenges.every(c => gameState.challengesCompleted.includes(c.id + '_' + today));
+            }}
+        ];
+
+        function checkAchievements() {
+            achievementsList.forEach(a => {
+                if (!gameState.achievements.includes(a.id) && a.condition()) {
+                    gameState.achievements.push(a.id);
+                    playSound('achievement');
+                    showNotification(`🏆 Osiągnięcie: ${a.name}!`);
+                }
+            });
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            grid.innerHTML = achievementsList.map(a => {
+                const unlocked = gameState.achievements.includes(a.id);
+                return `
+                    <div class="achievement ${unlocked ? 'unlocked' : 'locked'}" title="${a.desc}">
+                        <span class="text-2xl">${a.icon}</span>
+                        <p class="text-xs font-bold mt-1">${a.name}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============ QUIZ SYSTEM ============
+        const quizQuestions = [
+            {
+                q: 'Ile porcji owoców i warzyw zaleca WHO dziennie?',
+                options: ['2 porcje', '3 porcje', '5 porcji (min. 400g)', '10 porcji'],
+                correct: 2,
+                explanation: 'WHO zaleca spożywanie minimum 400g owoców i warzyw dziennie, co odpowiada 5 porcjom.',
+                source: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet'
+            },
+            {
+                q: 'Ile minut umiarkowanej aktywności fizycznej tygodniowo zaleca WHO dla dorosłych?',
+                options: ['30 minut', '60 minut', '150-300 minut', '500 minut'],
+                correct: 2,
+                explanation: 'WHO zaleca 150-300 minut umiarkowanej aktywności aerobowej lub 75-150 minut intensywnej aktywności tygodniowo.',
+                source: 'https://www.who.int/publications/i/item/9789240015128'
+            },
+            {
+                q: 'Ile godzin snu zaleca się dorosłym?',
+                options: ['4-5 godzin', '5-6 godzin', '7-9 godzin', '10-12 godzin'],
+                correct: 2,
+                explanation: 'National Sleep Foundation zaleca dorosłym (18-64 lata) 7-9 godzin snu na dobę.',
+                source: 'https://www.sleepfoundation.org/how-sleep-works/how-much-sleep-do-we-really-need'
+            },
+            {
+                q: 'Ile gramów soli dziennie maksymalnie zaleca WHO?',
+                options: ['2g', '5g', '10g', '15g'],
+                correct: 1,
+                explanation: 'WHO zaleca ograniczenie spożycia soli do mniej niż 5g dziennie (mniej niż jedna płaska łyżeczka).',
+                source: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet'
+            },
+            {
+                q: 'Który witamina jest produkowana w skórze pod wpływem promieni słonecznych?',
+                options: ['Witamina A', 'Witamina B12', 'Witamina C', 'Witamina D'],
+                correct: 3,
+                explanation: 'Witamina D jest syntezowana w skórze pod wpływem promieniowania UVB. W naszej szerokości geograficznej suplementacja jest zalecana w miesiącach jesienno-zimowych.',
+                source: 'https://www.pzh.gov.pl'
+            },
+            {
+                q: 'Jaki jest zalecany limit cukrów dodanych wg WHO?',
+                options: ['< 5% energii', '< 10% energii', '< 20% energii', '< 30% energii'],
+                correct: 1,
+                explanation: 'WHO zaleca ograniczenie wolnych cukrów do poniżej 10% całkowitego dziennego spożycia energii. Dodatkowa korzyść zdrowotna poniżej 5%.',
+                source: 'https://www.who.int/news-room/fact-sheets/detail/healthy-diet'
+            },
+            {
+                q: 'Ile wody dziennie powinien wypijać przeciętny dorosły?',
+                options: ['0.5 litra', '1 litr', '2-2.5 litra', '5 litrów'],
+                correct: 2,
+                explanation: 'Europejski Urząd Bezpieczeństwa Żywności (EFSA) zaleca spożycie 2L wody dziennie dla kobiet i 2.5L dla mężczyzn.',
+                source: 'https://www.efsa.europa.eu'
+            },
+            {
+                q: 'Który rodzaj tłuszczu jest najzdrowszy dla serca?',
+                options: ['Tłuszcze trans', 'Tłuszcze nasycone', 'Tłuszcze jednonienasycone', 'Wszystkie są równie zdrowe'],
+                correct: 2,
+                explanation: 'Tłuszcze jednonienasycone (np. oliwa z oliwek, awokado, orzechy) korzystnie wpływają na poziom cholesterolu i zdrowie serca.',
+                source: 'https://www.heart.org'
+            },
+            {
+                q: 'Jaki jest numer europejskiego numeru alarmowego?',
+                options: ['999', '112', '997', '911'],
+                correct: 1,
+                explanation: '112 to europejski numer alarmowy, czynny 24/7, bezpłatny z każdego telefonu.',
+                source: 'https://www.gov.pl/web/zdrowie'
+            },
+            {
+                q: 'Ile razy w tygodniu zaleca się ćwiczenia mięśniowe?',
+                options: ['1 raz', '2 lub więcej razy', 'Codziennie', 'Tylko w weekendy'],
+                correct: 1,
+                explanation: 'WHO zaleca ćwiczenia mięśniowe angażujące główne grupy mięśniowe 2 lub więcej dni w tygodniu.',
+                source: 'https://www.who.int/publications/i/item/9789240015128'
+            },
+            {
+                q: 'Który produkt jest najlepszym źródłem błonnika?',
+                options: ['Białe pieczywo', 'Płatki owsiane', 'Cukierki', 'Napoje gazowane'],
+                correct: 1,
+                explanation: 'Płatki owsiane są bogatym źródłem błonnika, szczególnie beta-glukanu, który obniża poziom cholesterolu.',
+                source: 'https://www.pzh.gov.pl'
+            },
+            {
+                q: 'Jak często należy spożywać ryby wg zaleceń żywieniowych?',
+                options: ['Raz w miesiącu', '2 razy w tygodniu', 'Codziennie', 'Tylko latem'],
+                correct: 1,
+                explanation: 'Zaleca się spożywanie ryb minimum 2 razy w tygodniu, w tym raz ryby tłuste (łosoś, makrela, śledź) bogate w kwasy omega-3.',
+                source: 'https://www.pzh.gov.pl'
+            },
+            {
+                q: 'Co jest najskuteczniejszą metodą redukcji stresu wg badań?',
+                options: ['Oglądanie TV', 'Regularna aktywność fizyczna', 'Jedzenie słodyczy', 'Pracowanie dłużej'],
+                correct: 1,
+                explanation: 'Regularna aktywność fizyczna jest jedną z najskuteczniejszych metod redukcji stresu, potwierdzoną licznymi badaniami naukowymi.',
+                source: 'https://www.who.int/news-room/fact-sheets/detail/physical-activity'
+            },
+            {
+                q: 'Ile kalorii dziennie potrzebuje przeciętna dorosła kobieta?',
+                options: ['1000 kcal', '1500 kcal', '2000 kcal', '3500 kcal'],
+                correct: 2,
+                explanation: 'Przeciętna dorosła kobieta potrzebuje ok. 2000 kcal dziennie (zależy od aktywności, wieku i stanu zdrowia).',
+                source: 'https://www.pzh.gov.pl'
+            },
+            {
+                q: 'Który warzywa zawiera najwięcej witaminy C?',
+                options: ['Marchew', 'Papryka czerwona', 'Ziemniaki', 'Sałata'],
+                correct: 1,
+                explanation: 'Czerwona papryka zawiera więcej witaminy C niż cytrusy - ok. 150mg na 100g, podczas gdy pomarańcza ok. 50mg.',
+                source: 'https://www.pzh.gov.pl'
+            }
+        ];
+
+        let currentQuestion = 0;
+        let quizAnswered = false;
+        let shuffledQuiz = [];
+
+        function initQuiz() {
+            shuffledQuiz = [...quizQuestions].sort(() => Math.random() - 0.5).slice(0, 10);
+            currentQuestion = 0;
+            quizAnswered = false;
+            document.getElementById('quiz-total').textContent = shuffledQuiz.length;
+            document.getElementById('quiz-container').style.display = 'block';
+            document.getElementById('quiz-result').style.display = 'none';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = shuffledQuiz[currentQuestion];
+            document.getElementById('quiz-current').textContent = currentQuestion + 1;
+            document.getElementById('quiz-progress').style.width = ((currentQuestion + 1) / shuffledQuiz.length * 100) + '%';
+            document.getElementById('quiz-question').textContent = q.q;
+            document.getElementById('quiz-explanation').style.display = 'none';
+            document.getElementById('quiz-next-btn').style.display = 'none';
+            quizAnswered = false;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = q.options.map((opt, i) => `
+                <div class="quiz-option" onclick="answerQuiz(${i})" id="opt-${i}">
+                    ${opt}
+                </div>
+            `).join('');
+        }
+
+        function answerQuiz(index) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            
+            const q = shuffledQuiz[currentQuestion];
+            const correct = index === q.correct;
+            
+            document.getElementById('opt-' + index).classList.add(correct ? 'correct' : 'wrong');
+            if (!correct) {
+                document.getElementById('opt-' + q.correct).classList.add('correct');
+            }
+
+            if (correct) {
+                gameState.quizCorrect++;
+                gameState.currentQuizStreak++;
+                if (gameState.currentQuizStreak > gameState.quizBestStreak) {
+                    gameState.quizBestStreak = gameState.currentQuizStreak;
+                }
+                addPoints(15);
+                playSound('success');
+            } else {
+                gameState.quizWrong++;
+                gameState.currentQuizStreak = 0;
+                playSound('wrong');
+            }
+
+            document.getElementById('quiz-explanation').style.display = 'block';
+            document.getElementById('quiz-explanation-text').textContent = q.explanation;
+            document.getElementById('quiz-source-link').href = q.source;
+            document.getElementById('quiz-next-btn').style.display = 'block';
+
+            updateQuizStats();
+            saveState();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion >= shuffledQuiz.length) {
+                showQuizResult();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'block';
+            
+            const score = gameState.quizCorrect;
+            const total = shuffledQuiz.length;
+            const percent = Math.round(score / total * 100);
+            
+            let icon = '🎉';
+            let title = 'Świetnie!';
+            if (percent < 50) { icon = '📚'; title = 'Warto się jeszcze pouczyć!'; }
+            else if (percent < 70) { icon = '👍'; title = 'Nieźle!'; }
+            else if (percent < 90) { icon = '🎉'; title = 'Bardzo dobrze!'; }
+            else { icon = '🏆'; title = 'Perfekcyjnie!'; }
+
+            document.getElementById('quiz-result-icon').textContent = icon;
+            document.getElementById('quiz-result-title').textContent = title;
+            document.getElementById('quiz-result-score').textContent = `Wynik: ${score}/${total} (${percent}%)`;
+        }
+
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        function updateQuizStats() {
+            document.getElementById('total-correct').textContent = gameState.quizCorrect;
+            document.getElementById('total-wrong').textContent = gameState.quizWrong;
+            document.getElementById('best-streak').textContent = gameState.quizBestStreak;
+        }
+
+        // ============ DIET ============
+        const mealPlans = [
+            {
+                meal: '🌅 Śniadanie',
+                name: 'Owsianka z owocami',
+                ingredients: 'Płatki owsiane (50g), mleko/napój roślinny (200ml), banan, borówki, łyżka orzechów',
+                calories: '~350 kcal',
+                time: '10 min'
+            },
+            {
+                meal: '🍏 Drugie śniadanie',
+                name: 'Kanapki z awokado',
+                ingredients: 'Chleb pełnoziarnisty (2 kromki), awokado (1/2), pomidor, jajko na twardo',
+                calories: '~300 kcal',
+                time: '5 min'
+            },
+            {
+                meal: '☀️ Obiad',
+                name: 'Kurczak z warzywami',
+                ingredients: 'Pierś z kurczaka (150g), brązowy ryż (80g), brokuły, marchew, oliwa z oliwek',
+                calories: '~500 kcal',
+                time: '30 min'
+            },
+            {
+                meal: '🍪 Podwieczorek',
+                name: 'Jogurt z orzechami',
+                ingredients: 'Jogurt naturalny (200g), garść orzechów włoskich, miód (1 łyżeczka)',
+                calories: '~250 kcal',
+                time: '2 min'
+            },
+            {
+                meal: '🌙 Kolacja',
+                name: 'Sałatka z łososiem',
+                ingredients: 'Łosoś wędzony (100g), mix sałat, ogórek, papryka, oliwki, sos jogurtowy',
+                calories: '~350 kcal',
+                time: '15 min'
+            }
+        ];
+
+        const foodSwaps = [
+            { from: '🍞 Białe pieczywo', to: '🌾 Pieczywo pełnoziarniste', benefit: 'Więcej błonnika i witamin z grupy B' },
+            { from: '🥤 Słodzone napoje', to: '💧 Woda z cytryną/miętą', benefit: 'Mniej cukru, lepsze nawodnienie' },
+            { from: '🍟 Frytki', to: '🍠 Pieczone bataty', benefit: 'Mniej tłuszczu, więcej witaminy A' },
+            { from: '🍫 Czekolada mleczna', to: '🟫 Czekolada gorzka (>70%)', benefit: 'Mniej cukru, więcej antyoksydantów' },
+            { from: '🧈 Masło', to: '🥑 Awokado / oliwa', benefit: 'Zdrowsze tłuszcze nienasycone' },
+            { from: '🍚 Biały ryż', to: '🌾 Brązowy ryż / komosa', benefit: 'Więcej błonnika i minerałów' }
+        ];
+
+        function renderMealPlans() {
+            const container = document.getElementById('meal-plans');
+            container.innerHTML = mealPlans.map(m => `
+                <div class="meal-card">
+                    <p class="text-sm font-bold" style="color: var(--accent);">${m.meal}</p>
+                    <h4 class="font-bold mt-1">${m.name}</h4>
+                    <p class="text-sm mt-2" style="color: var(--text-secondary);"><strong>Składniki:</strong> ${m.ingredients}</p>
+                    <div class="flex justify-between mt-3">
+                        <span class="badge" style="background: rgba(16,185,129,0.1); color: var(--accent);">${m.calories}</span>
+                        <span class="badge" style="background: rgba(59,130,246,0.1); color: #3b82f6;">⏱ ${m.time}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderFoodSwaps() {
+            const container = document.getElementById('food-swaps');
+            container.innerHTML = foodSwaps.map(s => `
+                <div class="flex items-center gap-3 p-3 rounded-lg" style="background: var(--bg-primary);">
+                    <span class="text-lg">${s.from}</span>
+                    <span style="color: var(--accent);">→</span>
+                    <span class="text-lg">${s.to}</span>
+                    <p class="text-xs" style="color: var(--text-secondary);">${s.benefit}</p>
+                </div>
+            `).join('');
+        }
+
+        // ============ ACTIVITY ============
+        const exercises = [
+            { name: 'Przysiady', reps: '3x15', icon: '🦵', difficulty: 'Średni' },
+            { name: 'Pompki', reps: '3x10', icon: '💪', difficulty: 'Średni' },
+            { name: 'Plank', reps: '3x30s', icon: '🧘', difficulty: 'Łatwy' },
+            { name: 'Wykroki', reps: '3x12 na nogę', icon: '🚶', difficulty: 'Średni' },
+            { name: 'Brzuszki', reps: '3x20', icon: '🏋️', difficulty: 'Łatwy' },
+            { name: 'Pajacyki', reps: '3x30', icon: '⭐', difficulty: 'Łatwy' }
+        ];
+
+        function renderExercises() {
+            const container = document.getElementById('exercises-list');
+            container.innerHTML = exercises.map(e => `
+                <div class="challenge-item">
+                    <span class="text-2xl">${e.icon}</span>
+                    <div class="flex-1">
+                        <p class="font-medium">${e.name}</p>
+                        <p class="text-sm" style="color: var(--text-secondary);">${e.reps} | Trudność: ${e.difficulty}</p>
+                    </div>
+                    <button class="btn-primary text-sm py-2 px-3" onclick="completeExercise('${e.name}')">✓</button>
+                </div>
+            `).join('');
+        }
+
+        function logActivity(type) {
+            addPoints(20);
+            playSound('success');
+            showNotification(`🏃 Aktywność zarejestrowana! +20 pkt`);
+            updateUI();
+        }
+
+        function completeExercise(name) {
+            addPoints(10);
+            playSound('success');
+            showNotification(`💪 Ćwiczenie "${name}" ukończone! +10 pkt`);
+            updateUI();
+        }
+
+        // ============ MENTAL HEALTH ============
+        let meditationInterval = null;
+
+        function startMeditation() {
+            document.getElementById('meditation-modal').style.display = 'flex';
+            let timeLeft = 300; // 5 minutes
+            const instructions = [
+                'Zamknij oczy i oddychaj powoli...',
+                'Wdech nossem... 4 sekundy',
+                'Zatrzymaj oddech... 7 sekund',
+                'Wydech ustami... 8 sekund',
+                'Poczuj spokój i relaks...',
+                'Jesteś tu i teraz...',
+                'Twój umysł się uspokaja...'
+            ];
+            let instrIdx = 0;
+
+            meditationInterval = setInterval(() => {
+                timeLeft--;
+                const min = Math.floor(timeLeft / 60);
+                const sec = timeLeft % 60;
+                document.getElementById('meditation-timer').textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+                
+                if (timeLeft % 15 === 0) {
+                    instrIdx = (instrIdx + 1) % instructions.length;
+                    document.getElementById('meditation-instruction').textContent = instructions[instrIdx];
+                }
+
+                if (timeLeft <= 0) {
+                    stopMeditation();
+                    addPoints(25);
+                    showNotification('🧘 Sesja medytacji ukończona! +25 pkt');
+                }
+            }, 1000);
+        }
+
+        function stopMeditation() {
+            if (meditationInterval) {
+                clearInterval(meditationInterval);
+                meditationInterval = null;
+            }
+            document.getElementById('meditation-modal').style.display = 'none';
+        }
+
+        function saveGratitude() {
+            const input = document.getElementById('gratitude-input');
+            if (input.value.trim()) {
+                addPoints(10);
+                playSound('success');
+                showNotification('📝 Wpis dodany do dziennika wdzięczności! +10 pkt');
+                input.value = '';
+                updateUI();
+            }
+        }
+
+        function playBreathingExercise() {
+            showNotification('🫁 Ćwiczenie 4-7-8: Wdech 4s, zatrzymanie 7s, wydech 8s. Powtórz 4 razy.');
+            addPoints(10);
+            updateUI();
+        }
+
+        function playBodyScan() {
+            showNotification('🧍 Skanowanie ciała: Połóż się wygodnie i skupiaj uwagę na każdej części ciała od stóp do głowy.');
+            addPoints(10);
+            updateUI();
+        }
+
+        function playMindfulness() {
+            showNotification('🌸 Mindfulness: Przez 5 minut skup się na swoim oddechu. Gdy myśli odpływają, łagodnie wracaj do oddechu.');
+            addPoints(10);
+            updateUI();
+        }
+
+        // ============ RESOURCES ============
+        const resources = [
+            { title: 'WHO - Zdrowa dieta', desc: 'Oficjalne wytyczne Światowej Organizacji Zdrowia dotyczące zdrowego żywienia', url: 'https://www.who.int/health-topics/healthy-diet', category: 'dieta', org: 'WHO' },
+            { title: 'WHO - Aktywność fizyczna', desc: 'Wytyczne WHO dotyczące aktywności fizycznej dla różnych grup wiekowych', url: 'https://www.who.int/publications/i/item/9789240015128', category: 'aktywność', org: 'WHO' },
+            { title: 'Ministerstwo Zdrowia', desc: 'Oficjalna strona Ministerstwa Zdrowia RP - programy zdrowotne i informacje', url: 'https://www.gov.pl/web/zdrowie', category: 'polska', org: 'MZ' },
+            { title: 'NFZ - Programy profilaktyczne', desc: 'Narodowy Fundusz Zdrowia - bezpłatne programy profilaktyczne i szczepienia', url: 'https://www.nfz.gov.pl', category: 'polska', org: 'NFZ' },
+            { title: 'PZH - Zdrowe żywienie', desc: 'Państwowy Zakład Higieny - zalecenia dotyczące zdrowego żywienia', url: 'https://www.pzh.gov.pl', category: 'dieta', org: 'PZH' },
+            { title: 'GIS - Bezpieczeństwo żywności', desc: 'Główny Inspektorat Sanitarny - informacje o bezpieczeństwie żywności', url: 'https://www.gov.pl/web/gis', category: 'dieta', org: 'GIS' },
+            { title: 'American Heart Association', desc: 'Amerykańskie Towarzystwo Kardiologiczne - porady dot. zdrowia serca', url: 'https://www.heart.org', category: 'serce', org: 'AHA' },
+            { title: 'EFSA - Bezpieczeństwo żywności', desc: 'Europejski Urząd ds. Bezpieczeństwa Żywności - opinie naukowe', url: 'https://www.efsa.europa.eu', category: 'dieta', org: 'EFSA' },
+            { title: 'Sleep Foundation', desc: 'Fundacja snu - informacje o zdrowym śnie i jego znaczeniu', url: 'https://www.sleepfoundation.org', category: 'sen', org: 'SF' },
+            { title: 'PTD - Polskie Towarzystwo Diabetologiczne', desc: 'Zalecenia dotyczące profilaktyki i leczenia cukrzycy', url: 'https://ptd.org.pl', category: 'dieta', org: 'PTD' },
+            { title: 'PTK - Polskie Towarzystwo Kardiologiczne', desc: 'Informacje o zdrowiu serca i profilaktyce chorób układu krążenia', url: 'https://ptkardio.pl', category: 'serce', org: 'PTK' },
+            { title: 'Fundacja Rak\'n\'Roll', desc: 'Pomoc dla osób chorych na nowotwory - profilaktyka i wsparcie', url: 'https://www.raknroll.pl', category: 'profilaktyka', org: 'FRnR' },
+            { title: 'Fundacja Onkologia po polsku', desc: 'Edukacja i profilaktyka nowotworów w Polsce', url: 'https://onkologia.org.pl', category: 'profilaktyka', org: 'FOP' },
+            { title: 'WHO - Zdrowie psychiczne', desc: 'Informacje o zdrowiu psychicznym i dobrostanie', url: 'https://www.who.int/health-topics/mental-health', category: 'psychika', org: 'WHO' },
+            { title: 'Telefon Zaufania 116 123', desc: 'Bezpłatny kryzysowy telefon zaufania dla dorosłych', url: 'https://www.116123.pl', category: 'psychika', org: 'IPZ' },
+            { title: 'Centrum Zdrowia Psychicznego', desc: 'Sieć centrów zdrowia psychicznego w Polsce', url: 'https://czp.gov.pl', category: 'psychika', org: 'MZ' },
+            { title: 'Move More, Sit Less (CDC)', desc: 'Amerykańskie CDC - poradnik aktywności fizycznej', url: 'https://www.cdc.gov/physicalactivity', category: 'aktywność', org: 'CDC' },
+            { title: 'Harvard T.H. Chan - Nutrition Source', desc: 'Harvard School of Public Health - evidence-based nutrition information', url: 'https://www.hsph.harvard.edu/nutritionsource/', category: 'dieta', org: 'Harvard' }
+        ];
+
+        function renderResources(filter = '') {
+            const container = document.getElementById('resources-list');
+            const filtered = filter 
+                ? resources.filter(r => 
+                    r.title.toLowerCase().includes(filter.toLowerCase()) || 
+                    r.desc.toLowerCase().includes(filter.toLowerCase()) ||
+                    r.category.toLowerCase().includes(filter.toLowerCase()) ||
+                    r.org.toLowerCase().includes(filter.toLowerCase())
+                )
+                : resources;
+
+            container.innerHTML = filtered.map(r => `
+                <a href="${r.url}" target="_blank" class="resource-link">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <strong>${r.title}</strong>
+                            <p class="text-sm mt-1" style="color: var(--text-secondary);">${r.desc}</p>
+                        </div>
+                        <span class="badge ml-2 flex-shrink-0" style="background: rgba(16,185,129,0.1); color: var(--accent);">${r.org}</span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function filterResources(value) {
+            renderResources(value);
+        }
+
+        // ============ COMMUNITY ============
+        const communities = [
+            { name: 'Forum NFZ - Zdrowie', desc: 'Oficjalne forum dyskusyjne Narodowego Funduszu Zdrowia', url: 'https://www.nfz.gov.pl', members: 'Oficjalne', category: 'forum' },
+            { name: 'Reddit r/healthyfood', desc: 'Społeczność Reddit poświęcona zdrowemu odżywianiu', url: 'https://www.reddit.com/r/healthyfood/', members: '200k+', category: 'social' },
+            { name: 'Reddit r/fitness', desc: 'Duża społeczność fitness z poradami i motywacją', url: 'https://www.reddit.com/r/fitness/', members: '10M+', category: 'social' },
+            { name: 'Reddit r/meditation', desc: 'Społeczność poświęcona medytacji i uważności', url: 'https://www.reddit.com/r/Meditation/', members: '2M+', category: 'social' },
+            { name: 'Polskie Forum Dietetyków', desc: 'Forum dla osób zainteresowanych dietetyką i zdrowym żywieniem', url: 'https://www.dietetycy.org.pl', members: '50k+', category: 'forum' },
+            { name: 'Grupa FB - Zdrowy Styl Życia', desc: 'Grupa na Facebooku dla osób prowadzących zdrowy styl życia', url: 'https://www.facebook.com/groups/zdrowystylzycia', members: '100k+', category: 'social' },
+            { name: 'MyFitnessPal Community', desc: 'Społeczność aplikacji MyFitnessPal - śledzenie diety i ćwiczeń', url: 'https://community.myfitnesspal.com', members: '500k+', category: 'app' },
+            { name: 'Strava Community', desc: 'Społeczność biegaczy i rowerzystów', url: 'https://www.strava.com/clubs', members: '100M+', category: 'app' },
+            { name: 'PTD - Forum dla diabetyków', desc: 'Forum Polskiego Towarzystwa Diabetologicznego', url: 'https://ptd.org.pl', members: '30k+', category: 'forum' },
+            { name: 'HeadSpace Community', desc: 'Społeczność medytacji i mindfulness', url: 'https://www.headspace.com', members: '70M+', category: 'app' }
+        ];
+
+        function renderCommunities(filter = '') {
+            const container = document.getElementById('community-list');
+            const filtered = filter
+                ? communities.filter(c => 
+                    c.name.toLowerCase().includes(filter.toLowerCase()) ||
+                    c.desc.toLowerCase().includes(filter.toLowerCase()) ||
+                    c.category.toLowerCase().includes(filter.toLowerCase())
+                )
+                : communities;
+
+            container.innerHTML = filtered.map(c => `
+                <a href="${c.url}" target="_blank" class="resource-link">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <strong>${c.name}</strong>
+                            <p class="text-sm mt-1" style="color: var(--text-secondary);">${c.desc}</p>
+                        </div>
+                        <span class="badge ml-2 flex-shrink-0" style="background: rgba(59,130,246,0.1); color: #3b82f6;">${c.members}</span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function filterCommunities(value) {
+            renderCommunities(value);
+        }
+
+        // ============ HEALTH TIPS ============
+        const healthTips = [
+            { tip: 'Picie wody przed posiłkiem może pomóc w kontrolowaniu apetytu i wspierać proces trawienia. Szklanka wody 30 minut przed jedzeniem to prosty nawyk, który może przynieść korzyści.', link: 'https://www.who.int/health-topics/healthy-diet' },
+            { tip: 'Regularne spacery (30 minut dziennie) obniżają ryzyko chorób serca o 35% i mogą poprawić nastrój dzięki uwalnianiu endorfin.', link: 'https://www.who.int/publications/i/item/9789240015128' },
+            { tip: 'Sen jest kluczowy dla regeneracji organizmu. Niedobór snu zwiększa ryzyko otyłości, cukrzycy typu 2 i chorób serca.', link: 'https://www.sleepfoundation.org' },
+            { tip: 'Jedzenie kolorowych warzyw i owoców zapewnia różnorodne witaminy i antyoksydanty. Każda barwa to inne składniki odżywcze!', link: 'https://www.pzh.gov.pl' },
+            { tip: 'Medytacja i techniki relaksacyjne mogą obniżyć poziom kortyzolu (hormonu stresu) i poprawić jakość snu.', link: 'https://www.who.int/health-topics/mental-health' },
+            { tip: 'Śniadanie białkowo-błonnikowe daje energię na dłużej i pomaga kontrolować apetyt przez cały dzień.', link: 'https://www.hsph.harvard.edu/nutritionsource/' },
+            { tip: 'Stanie co 30 minut i rozciąganie przez 2 minuty może zmniejszyć ryzyko chorób związanych z siedzącym trybem życia.', link: 'https://www.cdc.gov/physicalactivity' },
+            { tip: 'Kwasy omega-3 z ryb tłustych (łosoś, makrela, śledź) wspierają zdrowie mózgu i serca.', link: 'https://www.heart.org' },
+            { tip: 'Regularne mycie rąk przez min. 20 sekund to jedna z najskuteczniejszych metod zapobiegania infekcjom.', link: 'https://www.gov.pl/web/gis' },
+            { tip: 'Ekspozycja na naturalne światło dzienne rano reguluje rytm dobowy i poprawia jakość snu w nocy.', link: 'https://www.sleepfoundation.org' }
+        ];
+
+        function showDailyTip() {
+            const today = new Date().getDate();
+            const tip = healthTips[today % healthTips.length];
+            document.getElementById('daily-tip').textContent = tip.tip;
+            document.getElementById('daily-tip-link').href = tip.link;
+        }
+
+        // ============ UI UPDATES ============
+        function updateUI() {
+            document.getElementById('points-display').textContent = gameState.points;
+            document.getElementById('streak-display').textContent = gameState.streak;
+            document.getElementById('streak-big').textContent = gameState.streak;
+            document.getElementById('level-display').textContent = gameState.level;
+            document.getElementById('level-icon').textContent = getLevelIcon(gameState.level);
+            document.getElementById('level-title').textContent = getLevelTitle(gameState.level);
+            
+            const xpNeeded = gameState.level * 100;
+            document.getElementById('xp-current').textContent = gameState.xp;
+            document.getElementById('xp-needed').textContent = xpNeeded;
+            document.getElementById('level-progress').style.width = (gameState.xp / xpNeeded * 100) + '%';
+
+            document.getElementById('water-count').textContent = `${gameState.waterCount}/8 szklanek`;
+            document.getElementById('steps-count').textContent = `${gameState.stepsCount}/10000`;
+            document.getElementById('sleep-count').textContent = `${gameState.sleepHours}/8h`;
+            document.getElementById('meals-count').textContent = `${gameState.mealsCount}/5`;
+
+            updateQuizStats();
+        }
+
+        // ============ NOTIFICATIONS ============
+        function showNotification(text) {
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed; top: 5rem; right: 1rem; z-index: 9999;
+                background: var(--accent); color: white; padding: 1rem 1.5rem;
+                border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem;
+                box-shadow: 0 4px 15px rgba(16,185,129,0.4);
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            notif.textContent = text;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.style.opacity = '0';
+                notif.style.transition = 'opacity 0.3s';
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+
+        function showConfetti() {
+            const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.cssText = `
+                    position: fixed; top: -10px;
+                    left: ${Math.random() * 100}vw;
+                    width: ${Math.random() * 10 + 5}px;
+                    height: ${Math.random() * 10 + 5}px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    animation: confettiFall ${Math.random() * 2 + 2}s linear forwards;
+                `;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        // Add confetti animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes confettiFall {
+                0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+            }
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // ============ INITIALIZATION ============
+        function init() {
+            // Apply dark mode
+            if (gameState.darkMode) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('theme-icon').textContent = '☀️';
+            }
+
+            // Render all sections
+            renderChallenges();
+            renderAchievements();
+            renderMealPlans();
+            renderFoodSwaps();
+            renderExercises();
+            renderResources();
+            renderCommunities();
+            showDailyTip();
+            updateUI();
+            initQuiz();
+
+            // Resume music if was playing
+            if (gameState.musicPlaying) {
+                document.getElementById('music-btn').classList.add('playing');
+                document.getElementById('music-icon').textContent = '🔊';
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
